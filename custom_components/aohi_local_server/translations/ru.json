@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Настройка локального сервера AOHI",
+        "description": "Введи постоянный IPv4-адрес, доступный зарядке в локальной сети. Сервер запустится, даже если зарядки ещё не подключены.",
+        "data": {
+          "host": "IPv4-адрес хоста Home Assistant в локальной сети",
+          "http_port": "Порт HTTP для начального подключения",
+          "mqtt_port": "Порт MQTT через TLS WebSocket"
+        }
+      },
+      "reconfigure": {
+        "title": "Параметры локального сервера AOHI",
+        "description": "Если зарядка уже пользуется этим сервером, укажи сохранённые на ней адрес и порты. Изменения применяются в Home Assistant.",
+        "data": {
+          "host": "IPv4-адрес хоста Home Assistant в локальной сети",
+          "http_port": "Порт HTTP для начального подключения",
+          "mqtt_port": "Порт MQTT через TLS WebSocket"
+        }
+      }
+    },
+    "error": {
+      "invalid_lan_ip": "Введи IPv4-адрес в локальной сети, например 192.168.1.50.",
+      "ports_must_differ": "Укажи разные порты для HTTP и MQTT."
+    },
+    "abort": {
+      "already_configured": "Локальный сервер AOHI уже настроен.",
+      "already_in_progress": "Настройка локального сервера AOHI уже открыта.",
+      "reconfigure_successful": "Параметры локального сервера AOHI сохранены."
+    }
+  }
+}

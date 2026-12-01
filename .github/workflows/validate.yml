@@ -7,6 +7,31 @@ on:
   workflow_dispatch:
 
 jobs:
+  container-integration:
+    name: AOHI in HA Container (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise the server with a simulated charger
+        run: |
+          docker run --rm -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD:/repo:ro" -w /repo --entrypoint python3 \
+            ghcr.io/home-assistant/home-assistant:2026.11.3 \
+            -m unittest discover -v -s tests
+
+  hacs:
+    name: HACS repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hacs/action@main
+        with:
+          category: integration
+
   addon:
     name: Add-on configuration
     runs-on: ubuntu-latest

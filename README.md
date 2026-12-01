@@ -1,9 +1,54 @@
-# AOHI Local Server — Home Assistant add-on
+# AOHI Local Server for Home Assistant
 
 Run AOHI smart chargers **entirely on your own network**, with no cloud account and no internet
 dependency.
 
-## Install
+## Home Assistant Container (HACS)
+
+The **AOHI Local Server** integration runs the server inside Home Assistant Container on
+Raspberry Pi OS arm64. It requires Home Assistant 2025.1 or later and uses the aiohttp and
+cryptography libraries already included with Home Assistant. The original
+[AOHI Smart Charger](https://github.com/louisremi/ha-aohi-charger) integration still supplies
+the controls and sensors.
+
+1. In **HACS → Custom repositories**, add `https://github.com/Tobirg/ha-aohi-local-server`
+   as an **Integration**. Download **AOHI Local Server** and restart Home Assistant.
+   For manual installation, copy the entire `custom_components/aohi_local_server` directory
+   into `/config/custom_components/` and restart Home Assistant.
+2. Go to **Settings → Devices & services → Add integration → AOHI Local Server**.
+   Enter the Raspberry Pi's LAN IPv4 address from the charger's network. Use a DHCP
+   reservation so the address stays the same. The defaults are `8099` for HTTP bootstrap
+   and `8098` for MQTT over TLS WebSocket. With Docker host networking, both ports are
+   directly available on the Pi. With bridge networking, publish both TCP ports in the
+   existing HA container, using the same numbers inside and outside it.
+3. From another device on the LAN, run `curl http://PI_IP:8099/local/devices` and
+   `curl -k https://PI_IP:8098/iot1/time/second`. An empty device list is expected
+   until a charger registers. The HA log reports both endpoint URLs or the reason setup
+   failed, such as a port already in use.
+4. When a charger connects to this server, add or set up the original **AOHI Smart Charger**
+   integration in **Local server** mode. Use the same ports. For the client host, use
+   `127.0.0.1` when both integrations run in the same Home Assistant process. The charger
+   itself uses the Pi's LAN address.
+
+A charger already configured with the same address and ports can reconnect using those settings.
+For a charger still on the cloud, a separate Bluetooth provisioning step would use
+`host1 = http://PI_IP:8099` and `host2 = wss://PI_IP:8098/ws/`. Installing or configuring
+the server in Home Assistant does not change the charger's saved addresses. See the pairing
+section below for the device-side operation and the factory reset needed to return to the cloud.
+
+The server stores its self-signed RSA certificate and private key at
+`/config/aohi_local_server/server.pem` with mode `0600` on Linux. It reuses the bundle after
+restarts and renews it shortly before expiry or when the configured IPv4 address changes. The
+certificate supports the TLS 1.2 RSA cipher used by the AOC-C022 firmware. Both listeners
+close when the entry is unloaded or Home Assistant stops. MQTT uses the original add-on's
+trusted-LAN model. Keep both ports on a trusted network.
+
+The server keeps the existing HTTP bootstrap routes and `/local/devices`, plus MQTT 3.1
+and 3.1.1 over WSS. The WSS port also accepts the bootstrap routes over HTTPS. Weather
+uses the Home Assistant location name and time zone with the original placeholder temperature.
+See the [AOHI protocol notes](https://github.com/louisremi/ha-aohi-charger/blob/e001c8ba7a5a8edabbcf9a6c90259f2893b352a8/tools/PROTOCOL.md).
+
+## Install the add-on on Home Assistant OS
 
 [![Add this add-on repository to your Home Assistant instance.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Flouisremi%2Fha-aohi-local-server)
 

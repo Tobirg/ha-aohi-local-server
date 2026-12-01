@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up AOHI Local Server",
+        "description": "Enter the fixed LAN IPv4 address that the charger can reach. The server starts even when no chargers are connected.",
+        "data": {
+          "host": "Home Assistant host LAN IPv4 address",
+          "http_port": "HTTP bootstrap port",
+          "mqtt_port": "MQTT over TLS WebSocket port"
+        }
+      },
+      "reconfigure": {
+        "title": "Update AOHI Local Server",
+        "description": "Use the address and ports stored in any chargers already using the server. These settings only apply to Home Assistant.",
+        "data": {
+          "host": "Home Assistant host LAN IPv4 address",
+          "http_port": "HTTP bootstrap port",
+          "mqtt_port": "MQTT over TLS WebSocket port"
+        }
+      }
+    },
+    "error": {
+      "invalid_lan_ip": "Enter a LAN IPv4 address, for example 192.168.1.50.",
+      "ports_must_differ": "Choose a different port for each listener."
+    },
+    "abort": {
+      "already_configured": "The AOHI local server is already configured.",
+      "already_in_progress": "Another AOHI local server setup is in progress.",
+      "reconfigure_successful": "The AOHI local server settings have been saved."
+    }
+  }
+}
