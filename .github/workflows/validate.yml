@@ -31,6 +31,8 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # This fork is installed by URL as a custom repository.
+          ignore: "issues license topics"
 
   addon:
     name: Add-on configuration
